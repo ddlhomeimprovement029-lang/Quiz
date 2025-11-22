@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Simple Quiz Game</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+    }
+
+    .quiz-container {
+      max-width: 600px;
+      margin: 60px auto;
+      padding: 20px 30px;
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    #question {
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+    }
+
+    #answers {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .answer-btn {
+      padding: 10px 15px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      background: #f0f0f0;
+      cursor: pointer;
+    }
+
+    .answer-btn.correct {
+      background: #c8e6c9;
+    }
+
+    .answer-btn.wrong {
+      background: #ffcdd2;
+    }
+
+    #next-btn {
+      padding: 10px 20px;
+      background: #2196f3;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="quiz-container">
+    <h1>Simple Quiz Game</h1>
+
+    <div id="question">Question</div>
+    <div id="answers"></div>
+    <button id="next-btn" disabled>Next</button>
+
+    <div id="progress"></div>
+    <div id="score"></div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "What does HTML stand for?",
+        answers: [
+          "HyperText Markup Language",
+          "Home Tool Markup Language",
+          "Hyperlinks and Text Markup Language",
+          "Hyper Tool Multi Language"
+        ],
+        correctIndex: 0
+      },
+      {
+        question: "Which language styles web pages?",
+        answers: ["HTML", "CSS", "Java", "Python"],
+        correctIndex: 1
+      },
+      {
+        question: "Which language adds interactivity?",
+        answers: ["CSS", "JavaScript", "SQL", "C++"],
+        correctIndex: 1
+      }
+    ];
+
+    let index = 0;
+    let score = 0;
+    let answered = false;
+
+    const questionEl = document.getElementById("question");
+    const answersEl = document.getElementById("answers");
+    const nextBtn = document.getElementById("next-btn");
+    const progressEl = document.getElementById("progress");
+    const scoreEl = document.getElementById("score");
+
+    loadQuestion();
+
+    nextBtn.onclick = () => {
+      if (!answered) return;
+      index++;
+      if (index >= questions.length) {
+        questionEl.textContent = "Quiz finished!";
+        answersEl.innerHTML = "";
+        nextBtn.textContent = "Restart";
+        progressEl.textContent = "";
+        scoreEl.textContent = `Final score: ${score}`;
+        index = 0;
+        score = 0;
+        answered = false;
+        return;
+      }
+      answered = false;
+      loadQuestion();
+    };
+
+    function loadQuestion() {
+      const q = questions[index];
+
+      questionEl.textContent = q.question;
+      answersEl.innerHTML = "";
+      progressEl.textContent = `Question ${index + 1} / ${questions.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      nextBtn.disabled = true;
+
+      q.answers.forEach((text, i) => {
+        const btn = document.createElement("button");
+        btn.className = "answer-btn";
+        btn.textContent = text;
+        btn.onclick = () => select(i);
+        answersEl.appendChild(btn);
+      });
+    }
+
+    function select(i) {
+      if (answered) return;
+      answered = true;
+
+      const q = questions[index];
+      const buttons = document.querySelectorAll(".answer-btn");
+
+      buttons.forEach((btn, idx) => {
+        if (idx === q.correctIndex) btn.classList.add("correct");
+        if (idx === i && idx !== q.correctIndex) btn.classList.add("wrong");
+      });
+
+      if (i === q.correctIndex) score++;
+      scoreEl.textContent = `Score: ${score}`;
+
+      nextBtn.disabled = false;
+    }
+  </script>
+</body>
+</html>
